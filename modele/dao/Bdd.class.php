@@ -19,15 +19,12 @@ class Bdd {
     private static ?PDO $pdo=null;
 
     /**
-     * @var string Login utilisateur de la BDD
+     * Identifiants de connexion, jamais écrits dans le code versionné :
+     * variables d'environnement (hébergement), sinon fichier config.local.php (non versionné)
+     * @return array clés login, mdp, bd, serveur
+     * @throws \Exception si aucune configuration n'est disponible
      */
-    private string $login;
-    private string $mdp;
-    private string $bd;
-    private string $serveur;
-
     public static function get_credentials() : array {
-        // Hébergement (Coolify) : les variables d'environnement priment
         if (getenv('DB_HOST')) {
             return [
                 'login' => (string) getenv('DB_USER'),
@@ -36,35 +33,11 @@ class Bdd {
                 'serveur' => getenv('DB_HOST'),
             ];
         }
-        /**
-     * @var bool Indique si on est en local
-     */
-    $isLocal = in_array($_SERVER['HTTP_HOST'] ?? '', [
-        'localhost',
-        '127.0.0.1',
-        'localhost:8000',
-        'localhost:3000',
-    ]);
-    /**
-     * @var string Login utilisateur de la BDD
-     */
-    if ($isLocal) {
-        $login = "resto_util";   // login utilisateur de la BDD
-        $mdp = "secret";         // mdp  utilisateur de la BDD
-        $bd = "resto2";          // nom de la BDD
-        $serveur = "localhost";  // nom de domaine du serveur de BDD
-    } else {
-        $login = "2slamp1eq6_resto_login";   // login utilisateur de la BDD
-        $mdp = "cAJoeeGi7UE7";         // mdp  utilisateur de la BDD
-        $bd = "2slamp1eq6_resto2";          // nom de la BDD
-        $serveur = "10.15.253.248";  // nom de domaine du serveur de BDD
-    }
-        return [
-            'login' => $login,
-            'mdp' => $mdp,
-            'bd' => $bd,
-            'serveur' => $serveur
-        ];
+        $fichier = __DIR__ . '/../../config.local.php';
+        if (!is_file($fichier)) {
+            throw new \Exception("Base de données non configurée : voir le README, section « Contrôler la connexion »");
+        }
+        return require $fichier;
     }
 
     /**
