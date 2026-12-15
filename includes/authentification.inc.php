@@ -20,19 +20,29 @@ function login(string $mailU, string $mdpU): void {
     }
     // Rechercher les données relatives à cet utilisateur
     $util = UtilisateurDAO::getOneByMail($mailU);
-    // Si l'utilisateur est connu (mail trouvé dans la BDD)
-    if (!is_null($util)) {
-        $mdpBD = $util->getMdpU();
-        $idU = $util->getIdU();
+    // password_verify() reconnaît aussi les anciennes empreintes crypt()
+    if (is_null($util) || !password_verify($mdpU, (string) $util->getMdpU())) {
+        return;
+    }
+    $idU = $util->getIdU();
+    $mdpBD = $util->getMdpU();
 
-        // Si le mot de passe saisi correspond au mot de passe "haché" de la BDD
-        if (trim($mdpBD) == trim(crypt($mdpU, $mdpBD))) {
-            // le mot de passe est celui de l'utilisateur dans la base de donnees
-            $_SESSION["idU"] = $idU;        // la clef est idU désormais
-            $_SESSION["mailU"] = $mailU;
-            $_SESSION["mdpU"] = $mdpBD;
+    // Migration à la connexion : l'empreinte est recalculée, l'identifiant, les avis et les favoris ne changent pas
+    if (password_needs_rehash($mdpBD, PASSWORD_DEFAULT)) {
+        try {
+            if (UtilisateurDAO::updateMdp($idU, $mdpU)) {
+                $mdpBD = UtilisateurDAO::getOneById($idU)->getMdpU();
+            }
+        } catch (Exception $e) {
+            // la connexion reste possible avec l'ancienne empreinte (ex. : base non migrée)
+            error_log("Migration du mot de passe : " . $e->getMessage());
         }
     }
+
+    session_regenerate_id(true);    // nouvel identifiant de session : empêche la fixation de session
+    $_SESSION["idU"] = $idU;        // la clef est idU désormais
+    $_SESSION["mailU"] = $mailU;
+    $_SESSION["mdpU"] = $mdpBD;     // doit suivre la nouvelle empreinte, sinon isLoggedOn() déconnecte
 }
 
 /**
@@ -84,10 +94,12 @@ function isLoggedOn(): bool {
     }
     $ret = false;
 
-    if (isset($_SESSION["idU"])) {
+    if (isset($_SESSION["idU"], $_SESSION["mailU"], $_SESSION["mdpU"])) {
         $util = UtilisateurDAO::getOneById($_SESSION["idU"]);
-        if ($util->getMailU() == $_SESSION["mailU"] && $util->getMdpU() == $_SESSION["mdpU"]) {
+        if (!is_null($util) && $util->getMailU() === $_SESSION["mailU"] && $util->getMdpU() === $_SESSION["mdpU"]) {
             $ret = true;
+        } else {
+            logout();   // compte supprimé ou modifié : la session périmée est effacée
         }
     }
     return $ret;

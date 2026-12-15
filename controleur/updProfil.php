@@ -46,8 +46,11 @@ if (isLoggedOn()) {
         if ($_POST["mdpU"] != "") {
             if (($_POST["mdpU"] == $_POST["mdpU2"])) {
                 $mdpU = $_POST["mdpU"];
-                UtilisateurDAO::updateMdp($idU, $mdpU);
-                logout();
+                if (UtilisateurDAO::updateMdp($idU, $mdpU)) {
+                    logout();
+                } else {
+                    ajouterMessage("Mise à jour du profil : le mot de passe n'a pas pu être enregistré");
+                }
             } else {
                 ajouterMessage("Mise à jour du profil : erreur de saisie du mot de passe");
             }
