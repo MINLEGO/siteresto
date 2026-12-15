@@ -1,6 +1,7 @@
 <?php
 use modele\dao\Bdd;
 use modele\dao\RestoDAO;
+use modele\dao\TypeCuisineDAO;
 
 
 /**
@@ -9,6 +10,7 @@ use modele\dao\RestoDAO;
  * 
  * Vues contrôlées : vueRechercheResto, vueListeRestos
  * Données GET : critere (nom, adresse, multi) = critere de filtrage
+ *               idTC[] = types de cuisine (lien du répertoire, critère multi)
  * 
  * @version 07/2021 intégration couche modèle objet
  */
@@ -42,9 +44,31 @@ if ($erreurCodePostal) {
 }
 
 // appel des fonctions permettant de recuperer les donnees utiles a l'affichage
+Bdd::connecter();
+
+// types de cuisine cochés : formulaire (POST) ou lien du répertoire (GET) ; seuls les identifiants présents en base sont acceptés
+$lesTypesCuisine = array();
+$tabIdTC = array();
+$erreurTypeCuisine = false;
+if ($critere === 'multi') {
+    $lesTypesCuisine = TypeCuisineDAO::getAll();
+    $idConnus = array_map(fn($unType) => (string) $unType->getIdTC(), $lesTypesCuisine);
+    foreach ((array) ($_POST["idTC"] ?? $_GET["idTC"] ?? []) as $valeur) {
+        if (in_array($valeur, $idConnus, true)) {
+            $tabIdTC[] = (int) $valeur;
+        } else {
+            $erreurTypeCuisine = true;
+        }
+    }
+    if ($erreurTypeCuisine) {
+        ajouterMessage("Type de cuisine inconnu.");
+    }
+}
+$erreurSaisie = $erreurCodePostal || $erreurTypeCuisine;
+$rechercheLancee = !empty($_POST) || ($critere === 'multi' && isset($_GET["idTC"]));
+
 $listeRestos = array();
-if (!$erreurCodePostal) {
-    Bdd::connecter();
+if (!$erreurSaisie) {
     switch($critere){
         case 'nom':
             // recherche par nom
@@ -56,7 +80,7 @@ if (!$erreurCodePostal) {
             break;
         case 'multi':
             // recherche multi-critere : seuls les champs renseignés filtrent, combinés avec ET
-            $listeRestos = RestoDAO::getAllMultiCriteres($nomR, $voieAdrR, $cpR, $villeR);
+            $listeRestos = RestoDAO::getAllMultiCriteres($nomR, $voieAdrR, $cpR, $villeR, $tabIdTC);
             break;
     }
 }
@@ -65,9 +89,11 @@ if (!$erreurCodePostal) {
 // Construction de la vue
 $titre = "Recherche d'un restaurant";
 require_once "$racine/vue/entete.html.php";
-if (empty($_POST) || $erreurCodePostal) {
-    require_once "$racine/vue/vueRechercheResto.php";    
-}else{    
+// en multicritère, le formulaire reste affiché pour que les choix restent visibles
+if ($critere === 'multi' || !$rechercheLancee || $erreurSaisie) {
+    require_once "$racine/vue/vueRechercheResto.php";
+}
+if ($rechercheLancee && !$erreurSaisie) {
     // affichage des resultats de la recherche
     include "$racine/vue/vueListeRestos.php";
 }
