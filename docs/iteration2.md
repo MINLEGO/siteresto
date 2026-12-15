@@ -6,21 +6,32 @@ Milestone GitLab : « Itération 2 - Fiabilisation » (échéance 05/10/2026)
 
 ## 1. Objectif et périmètre initial
 
-**Objectif (à valider avec le PO) :**
-« À la fin de l'itération, un visiteur pourra ... ; nous vérifierons ce résultat avec ... ».
+**Objectif (proposé au PO le 05/10, à valider) :**
+« À la fin de l'itération, un visiteur verra un classement correct des restaurants avec leur note moyenne, sera informé clairement lorsqu'une action est inconnue ou qu'une adresse e-mail est déjà inscrite, et pourra se connecter via un parcours sécurisé ; nous vérifierons ce résultat avec les cas de test consignés dans ce fichier. »
+
+**Périmètre engagé (5 tickets) :**
 
 | Repère | Issue GitLab | Besoin | Taille | Priorité validée | Responsable | Statut |
 |---|---|---|---|---|---|---|
-| I2-01 | #? | Action inconnue | S | | | À faire |
-| I2-03 | #? | Classement accueil | S/M | | | À faire |
-| I2-04 | #? | Moyenne sur fiche | S | | | À faire |
-| I2-05 | #? | Code postal | S | | | À faire |
-| I2-07 | #? | Requêtes préparées (connexion) | S/M | | | À faire |
-| I2-02 | #? | Hachage des mots de passe | M | | | À faire |
-| I2-06 | #? | Email déjà inscrit | S | | | À faire |
-| I2-08 | #? | Recherche multicritère | M | | | À faire |
+| I2-01 | #? | Action inconnue | S | | [Toi] | À faire |
+| I2-03 | #? | Classement accueil | S/M | | [Toi] | À faire |
+| I2-04 | #? | Moyenne sur fiche | S | | [Toi] | À faire |
+| I2-07 | #? | Requêtes préparées (connexion) | S/M | | [Équipier] | À faire |
+| I2-06 | #? | Email déjà inscrit | S | | [Équipier] | À faire |
 
-Reportés (restent ouverts dans le backlog) : I2-09, I2-10, I2-11, I2-12 (à confirmer avec le PO).
+**Ticket bonus (seulement si le temps le permet) :**
+
+| Repère | Issue GitLab | Besoin | Taille | Priorité validée | Responsable | Statut |
+|---|---|---|---|---|---|---|
+| I2-05 | #? | Code postal | S | | À définir | Bonus |
+
+**Reportés (restent ouverts dans le backlog, à confirmer avec le PO) :**
+- I2-02 Hachage des mots de passe : migration des comptes existants trop risquée pour le temps disponible
+- I2-08 Recherche multicritère
+- I2-09 Recherche sans résultat
+- I2-10 Image de remplacement
+- I2-11 Continuité de connexion (à valider par les tests seulement si le PO le demande)
+- I2-12 Consultation sur mobile
 
 ## 2. Points d'équipe (5 min, début et milieu de séance)
 
@@ -54,14 +65,21 @@ Reportés (restent ouverts dans le backlog) : I2-09, I2-10, I2-11, I2-12 (à con
 
 Questions posées et réponses :
 
+Mail envoyé au PO le 05/10/2026 à [heure]. Réponse reçue le : [date / heure].
+
 | Question | Réponse du PO |
 |---|---|
-| Départage des moyennes égales (I2-03) ? | |
-| Nombre de décimales à afficher (I2-04) ? | |
-| Espaces autour du code postal (I2-05) ? | |
-| Comptes existants (I2-02) : migration ou réinitialisation ? | |
-| Message d'action inconnue : accueil ou page dédiée (I2-01) ? | |
-| Reports acceptés (I2-09 à I2-12) ? | |
+| I2-01 : message d'action inconnue dans l'accueil ou dans une page dédiée ? | |
+| I2-03 : règle de départage des moyennes égales ? | |
+| I2-04 : nombre de décimales à afficher ? | |
+| I2-06 : formulation du message et lien vers la connexion ? | |
+| Report de I2-02 (hachage) accepté, ou à intégrer à la place d'un autre ticket ? | |
+| Ordre de priorité demandé (si le PO en fixe un) | |
+
+**Hypothèses de travail en attendant la réponse** (à ajuster si le PO répond autrement) :
+- I2-03 : départage par nombre de notes décroissant, puis ordre alphabétique
+- I2-04 : une décimale
+- I2-01 : message affiché dans une page dédiée avec lien vers l'accueil
 
 ## 4. Décisions et ajustements datés
 
