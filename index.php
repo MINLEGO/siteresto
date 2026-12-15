@@ -39,6 +39,10 @@ try{
         error_log("Connexion : " . $e->getMessage());
         ajouterMessage("Connexion : erreur de login ou de mot de passe");
         $titre = "authentification";
+    } elseif ($action === "inscription") {
+        error_log("Inscription : " . $e->getMessage());
+        ajouterMessage("Inscription : l'utilisateur n'a pas pu être enregistré. Veuillez réessayer plus tard.");
+        $titre = "Inscription";
     } else {
         ajouterMessage($action." : ".$e->getMessage());
         $titre = "Erreur";
@@ -46,6 +50,8 @@ try{
     require_once "$racine/vue/entete.html.php";
     if ($action === "connexion") {
         require_once "$racine/vue/vueAuthentification.php";
+    } elseif ($action === "inscription") {
+        require_once "$racine/vue/vueInscription.php";
     }
     require_once "$racine/vue/pied.html.php";
 }
