@@ -154,14 +154,16 @@ class RestoDAO {
      * Recherche de restaurants selon plusieurs critères (filtrage).
      * Seuls les critères non vides sont pris en compte et ils sont combinés avec ET.
      * Si tous les critères sont vides, tous les restaurants sont retournés.
+     * Pour les types de cuisine, un restaurant doit en proposer au moins un (I3-05).
      * @param string $extraitNomR nom (ou extrait du nom) du restaurant
      * @param string $voieAdrR nom de la rue (ou extrait)
      * @param string $cpR code postal (5 chiffres)
      * @param string $villeR ville du restaurant (ou extrait)
+     * @param int[] $tabIdTC identifiants des types de cuisine cochés
      * @return array tableau d'objets Resto
      * @throws Exception transmission des erreurs PDO éventuelles
      */
-    public static function getAllMultiCriteres(string $extraitNomR, string $voieAdrR, string $cpR, string $villeR): array {
+    public static function getAllMultiCriteres(string $extraitNomR, string $voieAdrR, string $cpR, string $villeR, array $tabIdTC = []): array {
         $lesObjets = array();
         try {
             $conditions = array();
@@ -187,6 +189,16 @@ class RestoDAO {
             if ($villeR !== "") {
                 $conditions[] = "villeR LIKE :villeR";
                 $parametres[':villeR'] = "%" . $villeR . "%";
+            }
+
+            if (count($tabIdTC) > 0) {
+                $marqueurs = array();
+                foreach (array_values($tabIdTC) as $i => $idTC) {
+                    $marqueurs[] = ":idTC$i";
+                    $parametres[":idTC$i"] = $idTC;
+                }
+                // sous-requête plutôt que jointure : un restaurant ayant plusieurs types cochés n'apparaît qu'une fois
+                $conditions[] = "idR IN (SELECT idR FROM proposer WHERE idTC IN (" . implode(", ", $marqueurs) . "))";
             }
 
             $requete = "SELECT * FROM resto";

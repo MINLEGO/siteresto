@@ -13,6 +13,24 @@ use Exception;
 class TypeCuisineDAO {
 
     /**
+     * Tous les types de cuisine, triés par libellé
+     * @return array tableau d'objets TypeCuisine
+     * @throws Exception
+     */
+    public static function getAll(): array {
+        $lesObjets = array();
+        try {
+            $stmt = Bdd::getConnexion()->query("SELECT idTC, libelleTC FROM typeCuisine ORDER BY libelleTC");
+            while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $lesObjets[] = new TypeCuisine($enreg['idTC'], $enreg['libelleTC']);
+            }
+        } catch (PDOException $e) {
+            throw new Exception("Erreur dans la méthode " . get_called_class() . "::getAll : <br/>" . $e->getMessage());
+        }
+        return $lesObjets;
+    }
+
+    /**
      * Types de cuisine proposés par un restaurant, triés par libellé
      * @param int $idR
      * @return array tableau d'objets TypeCuisine, vide si aucun type n'est renseigné

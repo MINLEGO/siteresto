@@ -13,6 +13,8 @@
 /** @var string $villeR nom du restaurant recherché */
 /** @var string $cpR nom du restaurant recherché */
 /** @var string $voieAdrR nom du restaurant recherché */
+/** @var array $lesTypesCuisine tous les types de cuisine (critère multi) */
+/** @var int[] $tabIdTC types de cuisine cochés */
 
 ?>
 
@@ -48,6 +50,15 @@
             <input type="text" name="cpR" placeholder="code postal" pattern="[0-9]{5}" inputmode="numeric" title="Le code postal doit contenir exactement cinq chiffres." value="<?= htmlspecialchars($cpR, ENT_QUOTES, 'UTF-8') ?>"/>
             <input type="text" name="villeR" placeholder="ville" value="<?= htmlspecialchars($villeR, ENT_QUOTES, 'UTF-8') ?>"/>
             <br />
+            <fieldset>
+                <legend>Types de cuisine (au moins un des choix)</legend>
+                <?php foreach ($lesTypesCuisine as $unType) { ?>
+                    <label>
+                        <input type="checkbox" name="idTC[]" value="<?= $unType->getIdTC() ?>" <?= in_array($unType->getIdTC(), $tabIdTC, true) ? 'checked' : '' ?> />
+                        <?= htmlspecialchars($unType->getLibelleTC(), ENT_QUOTES, 'UTF-8') ?>
+                    </label>
+                <?php } ?>
+            </fieldset>
              <?php
             break;
     }
@@ -56,5 +67,8 @@
     
     <br /><br />
     <input type="submit" value="Rechercher" />
+    <?php if ($critere === "multi") { ?>
+        <a href="./?action=recherche&critere=multi">Réinitialiser</a>
+    <?php } ?>
 
 </form>
