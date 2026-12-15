@@ -1,0 +1,16 @@
+# Réglages personnels des IDE
+nbproject/private/
+.vscode/
+.idea/
+# Fichiers locaux et secrets
+.env
+.env.*
+!.env.example
+*.local.php
+# Fichiers temporaires
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+# Ne pas exclure sql/, docs/ ou les ressources du site.
