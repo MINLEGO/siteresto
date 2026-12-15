@@ -137,14 +137,25 @@ class UtilisateurDAO {
      */
     public static function updateMdp(int $idU, string $mdpClair): bool {
         $ok = false;
+        $pdo = Bdd::getConnexion();
         try {
-        $requete = "UPDATE utilisateur SET mdpU = :mdpU WHERE idU = :idU";
-        $stmt = Bdd::getConnexion()->prepare($requete);
-        $mdpUCrypt = crypt($mdpClair, "sel");
-        $stmt->bindValue(':mdpU', $mdpUCrypt, PDO::PARAM_STR);
-        $stmt->bindValue(':idU', $idU, PDO::PARAM_INT);
-        $ok = $stmt->execute();
+            $mdpHash = password_hash($mdpClair, PASSWORD_DEFAULT);
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("UPDATE utilisateur SET mdpU = :mdpU WHERE idU = :idU");
+            $stmt->bindValue(':mdpU', $mdpHash, PDO::PARAM_STR);
+            $stmt->bindValue(':idU', $idU, PDO::PARAM_INT);
+            $stmt->execute();
+
+            // un champ mdpU trop court tronque l'empreinte sans erreur et bloquerait le compte
+            $stmt = $pdo->prepare("SELECT mdpU FROM utilisateur WHERE idU = :idU");
+            $stmt->bindValue(':idU', $idU, PDO::PARAM_INT);
+            $stmt->execute();
+            $ok = $stmt->fetchColumn() === $mdpHash;
+            $ok ? $pdo->commit() : $pdo->rollBack();
         } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             throw new Exception("Erreur dans la méthode " . get_called_class() . "::updateMdp : <br/>" . $e->getMessage());
         }
         return $ok;

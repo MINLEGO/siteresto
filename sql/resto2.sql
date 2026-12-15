@@ -178,7 +178,7 @@ INSERT INTO resto VALUES(11, 'Trinquet Moderne', '60', 'Avenue Dubrocq', '64100'
 CREATE TABLE utilisateur (
   idU bigint(20) NOT NULL,
   mailU varchar(150) NOT NULL,
-  mdpU varchar(50) DEFAULT NULL,
+  mdpU varchar(255) DEFAULT NULL,
   pseudoU varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
