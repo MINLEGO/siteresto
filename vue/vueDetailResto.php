@@ -56,6 +56,8 @@
     <?php } ?>
 </span>
 
+<?php include __DIR__ . '/vueTypesCuisine.php'; ?>
+
 <p id="principal">
     <?php
     if (count($lesPhotos) > 0) {

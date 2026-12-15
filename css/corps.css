@@ -102,3 +102,12 @@ img.aimer{
 	border-radius: 2px;
 }
 
+
+ul.typesCuisine {
+    padding-left : 0px;
+    margin : 4px 0px;
+}
+p.typesCuisine {
+    margin : 4px 0px;
+    font-style : italic;
+}
