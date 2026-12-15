@@ -12,6 +12,7 @@ function controleurPrincipal(string $action) : string {
     $lesActions["liste"] = "listeRestos.php";
     $lesActions["detail"] = "detailResto.php";
     $lesActions["recherche"] = "rechercheResto.php";
+    $lesActions["cuisines"] = "listeTypesCuisine.php";
     $lesActions["connexion"] = "connexion.php";
     $lesActions["deconnexion"] = "deconnexion.php";
     $lesActions["profil"] = "monProfil.php";

@@ -40,7 +40,7 @@
             <ul id="menuGeneral">
                 <li><a href="./?action=accueil">Accueil</a></li> 
                 <li><a href="./?action=recherche"><img src="images/rechercher.png" alt="loupe" />Recherche</a></li>
-                <li></li> 
+                <li><a href="./?action=cuisines">Cuisines</a></li>
 
                 <li id="logo"><a href="./?action=accueil"><img src="images/logoBarre.png" alt="logo" /></a></li>
                 <li></li> 
