@@ -27,6 +27,15 @@ class Bdd {
     private string $serveur;
 
     public static function get_credentials() : array {
+        // Hébergement (Coolify) : les variables d'environnement priment
+        if (getenv('DB_HOST')) {
+            return [
+                'login' => (string) getenv('DB_USER'),
+                'mdp' => (string) getenv('DB_PASSWORD'),
+                'bd' => (string) getenv('DB_NAME'),
+                'serveur' => getenv('DB_HOST'),
+            ];
+        }
         /**
      * @var bool Indique si on est en local
      */
