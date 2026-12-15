@@ -15,11 +15,12 @@ Ce guide complète les crédits ci-dessus. Complétez-le avec les versions et le
 ### 1. Vérifier l’environnement
 
 Travaillez dans votre VM de développement. Ouvrez dans VS Code ou NetBeans le dossier contenant `index.php`.
+Sur Windows, démarrez Apache et MySQL dans XAMPP.
 
 ```sh
 php -v
 php -m
-mariadb --version
+mariadb --version (ou C:\xampp\mysql\bin\mysql.exe --version sur votre poste Windows)
 git --version
 ```
 
@@ -37,6 +38,11 @@ Exemple en terminal, si votre VM autorise l’administration MariaDB par `sudo` 
 ```sh
 sudo mariadb < sql/resto2.sql
 sudo mariadb < sql/resto_create_utilisateur.sql
+```
+Ou sur windows :
+```sh
+C:\xampp\mysql\bin\mysql.exe -u root < sql/resto2.sql
+C:\xampp\mysql\bin\mysql.exe -u root < sql/resto_create_utilisateur.sql
 ```
 
 Avec un compte administrateur nommé, utilisez `mariadb -u NOM_ADMIN -p` et l’import de votre client ; saisissez le mot de passe à l’invite. Ces commandes ne sont pas obligatoires si vous utilisez une interface SQL graphique.
@@ -89,10 +95,10 @@ Les scripts historiques dans `tests/` sont des essais manuels. Certains exercent
 
 ### Informations à renseigner par l’équipe
 
-- Membres et identifiant d’équipe : …
-- Versions PHP / MariaDB / système : …
+- Membres et identifiant d’équipe : Timothé Rennesson, Louis MOULINET. Equipe 6
+- Versions PHP / MariaDB / système : PHP 8.2.12, MySQL 10.4.32-MariaDB, Windows 11 25H2
 - Procédure réellement testée et éventuels écarts : …
-- Date et équipier ayant reproduit l’installation : …
+- Date et équipier ayant reproduit l’installation : 21/09/2026 | Louis MOULINET
 
 ### Dépannage
 
