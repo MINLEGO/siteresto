@@ -51,7 +51,12 @@ Avec un compte administrateur nommé, utilisez `mariadb -u NOM_ADMIN -p` et l’
 
 ### 3. Contrôler la connexion
 
-Dans `modele/dao/Bdd.class.php`, les valeurs livrées sont :
+Aucun identifiant de base n’est écrit dans le code. `modele/dao/Bdd.class.php` lit, dans cet ordre :
+
+1. les variables d’environnement `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (hébergement, par exemple Coolify) ;
+2. sinon le fichier `config.local.php`, ignoré par Git.
+
+En local (ou sur un serveur sans variables d’environnement), copiez `config.example.php` en `config.local.php` puis complétez-le :
 
 | Paramètre | Valeur pédagogique |
 | --- | --- |
@@ -60,7 +65,17 @@ Dans `modele/dao/Bdd.class.php`, les valeurs livrées sont :
 | Utilisateur | `resto_util` |
 | Mot de passe de démonstration | `secret` |
 
-Le mot de passe `secret` est commun au script de cours ; il ne doit pas être réutilisé pour un service exposé. Si votre environnement impose un secret personnel, demandez à l’enseignant comment le configurer sans le committer. Vérifiez le contenu de `git diff` avant chaque commit.
+Le mot de passe `secret` est commun au script de cours ; il ne doit pas être réutilisé pour un service exposé. Vérifiez le contenu de `git diff` avant chaque commit.
+
+#### Mettre à jour une base existante
+
+Avant de déployer les empreintes `password_hash()`, agrandissez la colonne `mdpU` (inutile sur une base créée avec le `resto2.sql` actuel) :
+
+```sh
+mariadb -u NOM_ADMIN -p resto2 < sql/iteration2_migration1.sql
+```
+
+Les anciens comptes gardent leur mot de passe : leur empreinte est recalculée à la première connexion.
 
 ### 4. Lancer le site
 
