@@ -30,18 +30,18 @@ foreach ($listeRestos as $unResto) {
             if (count($lesPhotos) > 0) {
                 $laPhotoPrincipale = $lesPhotos[0];
                 ?>
-                <img src="photos/<?= $laPhotoPrincipale->getCheminP() ?>" alt="photo du restaurant" />
+                <img src="photos/<?= h($laPhotoPrincipale->getCheminP()) ?>" alt="photo du restaurant" />
     <?php } ?>
 
         </div>
         <div class="descrCard">
-            <a href="./?action=detail&idR=<?= $unResto->getIdR() ?>"><?= $unResto->getNomR() ?></a>
+            <a href="./?action=detail&idR=<?= $unResto->getIdR() ?>"><?= h($unResto->getNomR()) ?></a>
             <br />
-            <?= $unResto->getNumAdr() ?>
-            <?= $unResto->getVoieAdr() ?>
+            <?= h($unResto->getNumAdr()) ?>
+            <?= h($unResto->getVoieAdr()) ?>
             <br />
-    <?= $unResto->getCpR() ?>
-    <?= $unResto->getVilleR() ?>
+    <?= h($unResto->getCpR()) ?>
+    <?= h($unResto->getVilleR()) ?>
             <?php include __DIR__ . '/vueTypesCuisine.php'; ?>
         </div>
         

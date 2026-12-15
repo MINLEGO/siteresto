@@ -29,8 +29,14 @@ $menuBurger[] = Array("url" => "./?action=inscription", "label" => "Inscription"
 // Récupération des données GET, POST, et SESSION
 if (isset($_POST["mailU"]) && isset($_POST["mdpU"]) && isset($_POST["pseudoU"])) {
     // Si la saisie a été effectuée
-    if ($_POST["mailU"] != "" && $_POST["mdpU"] != "" && $_POST["pseudoU"] != "") {
-        // Si tous les champs sont renseignés
+    if (!is_string($_POST["mailU"]) || !is_string($_POST["mdpU"]) || !is_string($_POST["pseudoU"])
+            || $_POST["mailU"] === "" || $_POST["mdpU"] === "" || $_POST["pseudoU"] === "") {
+        ajouterMessage("Inscription : renseigner tous les champs...");
+    } elseif (!filter_var($_POST["mailU"], FILTER_VALIDATE_EMAIL) || mb_strlen($_POST["mailU"]) > 150 || mb_strlen($_POST["pseudoU"]) > 50) {
+        // limites = tailles des colonnes mailU (150) et pseudoU (50)
+        ajouterMessage("Inscription : adresse e-mail invalide ou pseudo trop long (50 caractères maximum).");
+    } else {
+        // Tous les champs sont renseignés et valides
         $mailU = $_POST["mailU"];
         $mdpU = $_POST["mdpU"];
         $pseudoU = $_POST["pseudoU"];
@@ -56,8 +62,6 @@ if (isset($_POST["mailU"]) && isset($_POST["mdpU"]) && isset($_POST["pseudoU"]))
             }
             ajouterMessage("Cette adresse e-mail est déjà utilisée. Veuillez utiliser une autre adresse ou vous connecter.");
         }
-    } else {
-        ajouterMessage("Inscription : renseigner tous les champs...");
     }
 }
 

@@ -21,8 +21,8 @@
 
 <h1>Modifier mon profil</h1>
 
-Mon adresse électronique : <?= $util->getMailU() ?> <br />
-Mon pseudo : <?= $util->getPseudoU() ?> <br />
+Mon adresse électronique : <?= h($util->getMailU()) ?> <br />
+Mon pseudo : <?= h($util->getPseudoU()) ?> <br />
 Mettre à jour mon pseudo : 
 <form action="./?action=updProfil" method="POST">
     <input type="text" name="pseudoU" placeholder="Nouveau pseudo" /><br />
@@ -41,7 +41,7 @@ Mettre à jour mon pseudo :
         $unResto = $mesRestosAimes[$i];
         ?>
     <input type="checkbox" name="lstidR[]" id="resto<?= $i ?>" value="<?= $unResto->getIdR() ?>" >
-    <label for="resto<?= $i ?>"><?= $unResto->getNomR() ?></label><br />
+    <label for="resto<?= $i ?>"><?= h($unResto->getNomR()) ?></label><br />
     <?php 
     } ?>
     <input type="submit" value="Supprimer" />

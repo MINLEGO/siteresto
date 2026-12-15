@@ -28,3 +28,12 @@
         $GLOBALS['lesMessages'][] = htmlentities($msg, ENT_QUOTES, 'UTF-8');
     }
 
+
+    /**
+     * Échappe une valeur avant de l'afficher dans une vue (protection XSS)
+     * @param string|null $valeur texte à afficher
+     * @return string texte sûr pour du contenu HTML ou une valeur d'attribut
+     */
+    function h(?string $valeur): string {
+        return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+    }

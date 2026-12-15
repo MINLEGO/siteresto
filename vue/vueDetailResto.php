@@ -27,7 +27,7 @@
 /** @var Critique $uneCritique */
 ?>
 
-<h1><?= $unResto->getNomR(); ?>
+<h1><?= h($unResto->getNomR()) ?>
 
     <?php if ($aimer != false) { ?>
         <a href="./?action=aimer&idR=<?= $unResto->getIdR(); ?>" ><img class="aimer" src="images/aime.png" alt="j'aime ce restaurant"></a>
@@ -63,19 +63,19 @@
     if (count($lesPhotos) > 0) {
         $laPhoto = $lesPhotos[0]; // photo principale = la première de la liste
         ?>
-        <img src="photos/<?= $laPhoto->getCheminP() ?>" alt="photo du restaurant" />
+        <img src="photos/<?= h($laPhoto->getCheminP()) ?>" alt="photo du restaurant" />
     <?php } ?>
     <br />
-    <?= $unResto->getDescR(); ?>
+    <?= h($unResto->getDescR()) ?>
 </p>
 <h2 id="adresse">
     Adresse
 </h2>
 <p>
-    <?= $unResto->getNumAdr(); ?>
-    <?= $unResto->getVoieAdr(); ?><br />
-    <?= $unResto->getCpR(); ?>
-    <?= $unResto->getVilleR(); ?>
+    <?= h($unResto->getNumAdr()) ?>
+    <?= h($unResto->getVoieAdr()) ?><br />
+    <?= h($unResto->getCpR()) ?>
+    <?= h($unResto->getVilleR()) ?>
 
 </p>
 
@@ -86,7 +86,7 @@
     <?php
     foreach ($lesPhotos as $laPhoto) {
         ?>
-        <li> <img class="galerie" src="photos/<?= $laPhoto->getCheminP() ?>" alt="" /></li>
+        <li> <img class="galerie" src="photos/<?= h($laPhoto->getCheminP()) ?>" alt="" /></li>
         <?php
     }
     ?>
@@ -96,7 +96,7 @@
 <h2 id="horaires">
     Horaires
 </h2> 
-<?= $unResto->getHorairesR(); ?>
+<?= h($unResto->getHorairesR()) ?>
 
 
 <h2 id="crit">Critiques</h2>
@@ -107,7 +107,7 @@
         ?>
         <li>
             <span>
-                <?= $uneCritique->getLeUtilisateur()->getPseudoU() ?> 
+                <?= h($uneCritique->getLeUtilisateur()->getPseudoU()) ?> 
                 <?php
                 // Si la critique est émise par l'utilisteur actuellement connecté
                 if ($uneCritique->getLeUtilisateur()->getIdU() == $idU) {
@@ -128,7 +128,7 @@
                     }
                     ?>
                 </span>
-                <span><?= $uneCritique->getCommentaire() ?> </span>
+                <span><?= h($uneCritique->getCommentaire()) ?> </span>
             </div>
 
         </li>
@@ -140,7 +140,7 @@
 if ($mailU) {
     ?>
     <form action="./?action=commenter&idR=<?= $unResto->getIdR(); ?>" method="POST">
-        <textarea id="commentaireForm" name="commentaire"><?= $monCommentaire ?></textarea><br />
+        <textarea id="commentaireForm" name="commentaire"><?= h($monCommentaire) ?></textarea><br />
         <input type="submit" value="Enregistrer le commentaire" />
     </form>
 

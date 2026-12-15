@@ -22,8 +22,8 @@
 
 <h1>Mon profil</h1>
 
-Mon adresse électronique : <?= $util->getMailU() ?> <br />
-Mon pseudo : <?= $util->getPseudoU() ?> <br />
+Mon adresse électronique : <?= h($util->getMailU()) ?> <br />
+Mon pseudo : <?= h($util->getPseudoU()) ?> <br />
 
 <hr>
 
@@ -31,7 +31,7 @@ les restaurants que j'aime : <br />
 <?php
 foreach ($mesRestosAimes as $unResto) {
     ?>
-    <a href="./?action=detail&idR=<?= $unResto->getIdR() ?>"><?= $unResto->getNomR() ?></a><br />
+    <a href="./?action=detail&idR=<?= $unResto->getIdR() ?>"><?= h($unResto->getNomR()) ?></a><br />
     <?php
 }
 ?>

@@ -18,7 +18,7 @@
 <html>
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-        <title><?= $titre ?></title>
+        <title><?= h($titre) ?></title>
         <!--
         <style type="text/css">
             @import url("css/base.css");
