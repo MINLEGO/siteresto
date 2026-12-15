@@ -1,0 +1,14 @@
+# Tout ce qui ne doit pas être servi par Apache
+.git
+.gitignore
+.gitlab
+.env*
+.idea
+.vscode
+nbproject
+docs
+sql
+tests
+*.md
+Dockerfile
+.dockerignore
