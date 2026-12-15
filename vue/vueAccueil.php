@@ -42,6 +42,7 @@ foreach ($listeRestos as $unResto) {
             <br />
     <?= $unResto->getCpR() ?>
     <?= $unResto->getVilleR() ?>
+            <?php include __DIR__ . '/vueTypesCuisine.php'; ?>
         </div>
         
     </div>
