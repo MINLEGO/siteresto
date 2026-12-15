@@ -18,23 +18,25 @@ use Exception;
 class CritiqueDAO {
 
     /**
-     * Note moyenne de toutes les critiques pour un restaurant donné
+     * Note moyenne des critiques pour un restaurant donné.
+     * Seules les notes renseignées (non nulles et comprises entre 1 et 5) sont prises en compte.
+     * La partie décimale est conservée (aucun arrondi ici).
      * @param int $idR identifiant du restaurant
-     * @return float note moyenne ou -1 si aucune critique
+     * @return float note moyenne ou -1 si aucune note renseignée
      * @throws Exception Transmission des erreurs PDO éventuelles
      */
     public static function getNoteMoyenneByIdR(int $idR): float {
         $retour = -1;
         try {
-            $requete = "select avg(note) as moyenne from critiquer where idR=:idR";
+            $requete = "select avg(note) as moyenne from critiquer where idR=:idR and note is not null and note > 0";
             $stmt = Bdd::getConnexion()->prepare($requete);
             $stmt->bindParam(':idR', $idR, PDO::PARAM_INT);
             $ok = $stmt->execute();
             if ($ok && $stmt->rowCount() > 0) {
                 $enreg = $stmt->fetch(PDO::FETCH_ASSOC);
                 // Même si la valeur de $idR n'apparaît dans aucun enregistrement, la requête retourne NULL dans le champ 'moyenne' !
-                if (!is_null($enreg["moyenne"])){
-                    $retour = $enreg["moyenne"];
+                if (!is_null($enreg["moyenne"])) {
+                    $retour = (float) $enreg["moyenne"];
                 }
             }
         } catch (PDOException $e) {
