@@ -31,6 +31,28 @@ class TypeCuisineDAO {
     }
 
     /**
+     * Répertoire : chaque type avec son nombre de restaurants, trié par libellé
+     * @return array tableau de ['type' => TypeCuisine, 'nbRestos' => int]
+     * @throws Exception
+     */
+    public static function getAllAvecNbRestos(): array {
+        $repertoire = array();
+        try {
+            // LEFT JOIN : un type sans restaurant est conservé avec 0 ; (idR, idTC) est unique, donc pas de double compte
+            $requete = "SELECT t.idTC, t.libelleTC, COUNT(p.idR) AS nbRestos FROM typeCuisine t "
+                    . "LEFT JOIN proposer p ON p.idTC = t.idTC "
+                    . "GROUP BY t.idTC, t.libelleTC ORDER BY t.libelleTC";
+            $stmt = Bdd::getConnexion()->query($requete);
+            while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $repertoire[] = ['type' => new TypeCuisine($enreg['idTC'], $enreg['libelleTC']), 'nbRestos' => (int) $enreg['nbRestos']];
+            }
+        } catch (PDOException $e) {
+            throw new Exception("Erreur dans la méthode " . get_called_class() . "::getAllAvecNbRestos : <br/>" . $e->getMessage());
+        }
+        return $repertoire;
+    }
+
+    /**
      * Types de cuisine proposés par un restaurant, triés par libellé
      * @param int $idR
      * @return array tableau d'objets TypeCuisine, vide si aucun type n'est renseigné
