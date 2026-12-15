@@ -21,6 +21,9 @@
 <h1>Liste des restaurants</h1>
 
 <?php
+if (count($listeRestos) === 0) {
+    echo "<p>Aucun restaurant ne correspond à votre recherche</p>";
+}
 foreach ($listeRestos as $unResto) {
     
     $lesPhotos = $unResto->getLesPhotos();
