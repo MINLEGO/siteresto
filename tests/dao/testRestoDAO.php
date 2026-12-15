@@ -19,7 +19,6 @@
         ini_set('xdebug.var_display_max_children', '256');
         ini_set('xdebug.var_display_max_data', '1024');
 
-
         try {
             Bdd::connecter();
             ?>
@@ -31,52 +30,49 @@
             <?php
             $leResto = RestoDAO::getOneById($idR);
             var_dump($leResto);
-            
             ?>
+
             <h3>2- getAll</h3>
             <p>Tous les restaurants</p>
             <?php
             $lesRestos = RestoDAO::getAll();
             var_dump($lesRestos);
-                        
             ?>
-            <h3>3- getTop4</h3>
-            <p>Les quatre restaurants les mieux notés</p>
+
+            <h3>3- getTop4 (I2-03)</h3>
+            <p>Les quatre restaurants les mieux notés (moyenne)</p>
             <?php
             $lesRestos = RestoDAO::getTop4();
             var_dump($lesRestos);
-            
             ?>
             
-            ?>
             <h3>5- getAllByNom</h3>
-            <p>Filtrage des restaurants sur le  nom</p>
+            <p>Filtrage des restaurants sur le nom</p>
             <?php
             $lesRestos = RestoDAO::getAllByNomR("pot");
             var_dump($lesRestos);
-            
             ?>
+
             <h3>6- getAllByAdresse</h3>
             <p>Filtrage des restaurants sur l'adresse</p>
             <?php
-            $lesRestos = RestoDAO::getAllByAdresse("du", "","Bay");
+            $lesRestos = RestoDAO::getAllByAdresse("du", "", "Bay");
             var_dump($lesRestos);
-            
             ?>
+
             <h3>7- getRestosByMultiCriteres</h3>
             <p>Filtrage des restaurants multicritères</p>
             <?php
-            $lesRestos = RestoDAO::getAllMultiCriteres("pot", "du", "","Bay", array(3, 6));
+            $lesRestos = RestoDAO::getAllMultiCriteres("pot", "du", "", "Bay", array(3, 6));
             var_dump($lesRestos);
-            
             ?>
+
             <h3>8- getAimesByIdU</h3>
-            <?php $unIdU = 7;  ?>
+            <?php $unIdU = 7; ?>
             <p>Liste des restaurants aimés par l'utilisateur <?= $unIdU ?> (chargement de type "lazy")</p>
             <?php
             $lesRestos = RestoDAO::getAimesByIdU($unIdU);
             var_dump($lesRestos);
-            
             ?>
 
             <?php            

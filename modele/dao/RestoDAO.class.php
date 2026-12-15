@@ -15,7 +15,7 @@ use Exception;
  * Description of RestoDAO
  * N.B. : chargement de type "lazy" pour casser le cycle suivant :
  * "un restaurant collectionne des critiques, une critique est émise par un utilisateur, un utilisateur aime des restaurants"
- * Donc, pour chaque critique,  on charge l'objet Utilisateur qui a émis la critique, mais sans ses restaurants aimés 
+ * Donc, pour chaque critique, on charge l'objet Utilisateur qui a émis la critique, mais sans ses restaurants aimés 
  * @author N. Bourgeois
  * @version 07/2021
  */
@@ -34,11 +34,8 @@ class RestoDAO {
             $stmt = Bdd::getConnexion()->prepare($requete);
             $stmt->bindParam(':idR', $id, PDO::PARAM_INT);
             $ok = $stmt->execute();
-            // attention, $ok = true pour un select ne retournant aucune ligne
             if ($ok && $stmt->rowCount() > 0) {
-                // Extraire l'enregistrement obtenu
                 $enreg = $stmt->fetch(PDO::FETCH_ASSOC);
-                //Instancier un nouveau restaurant
                 $leResto = self::enregistrementVersObjet($enreg);
             }
         } catch (PDOException $e) {
@@ -58,11 +55,8 @@ class RestoDAO {
             $requete = "SELECT * FROM resto";
             $stmt = Bdd::getConnexion()->prepare($requete);
             $ok = $stmt->execute();
-            // attention, $ok = true pour un select ne retournant aucune ligne
             if ($ok) {
-                // Pour chaque enregistrement
                 while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    //Instancier un nouveau restaurant et l'ajouter à la liste
                     $lesObjets[] = self::enregistrementVersObjet($enreg);
                 }
             }
@@ -73,27 +67,25 @@ class RestoDAO {
     }
 
     /**
-     * Liste  des 4 restaurants les mieux notés par les critiques
+     * Liste des 4 restaurants les mieux notés par les critiques (selon leur note moyenne)
      * @return array tableau d'objets Resto
      * @throws Exception transmission des erreurs PDO éventuelles
      */
     public static function getTop4(): array {
         $lesObjets = array();
         try {            
-            $requete = "SELECT SUM(note) AS NotesCumulees, r.idR, nomR, numAdrR, voieAdrR, cpR, villeR, latitudeDegR, longitudeDegR, descR, horairesR  
-                       FROM resto r
-                       INNER JOIN critiquer c ON r.idR = c.idR 
-                       GROUP BY r.idR, nomR, numAdrR, voieAdrR, cpR, villeR, latitudeDegR, longitudeDegR, descR, horairesR 
-                       ORDER BY NotesCumulees DESC
-                       LIMIT 4;
+            $requete = "SELECT AVG(c.note) AS moyenne, r.idR, nomR, numAdrR, voieAdrR, cpR, villeR, latitudeDegR, longitudeDegR, descR, horairesR  
+                        FROM resto r
+                        INNER JOIN critiquer c ON r.idR = c.idR 
+                        WHERE c.note IS NOT NULL
+                        GROUP BY r.idR, nomR, numAdrR, voieAdrR, cpR, villeR, latitudeDegR, longitudeDegR, descR, horairesR 
+                        ORDER BY moyenne DESC, nomR ASC
+                        LIMIT 4;
                     ";
             $stmt = Bdd::getConnexion()->prepare($requete);
             $ok = $stmt->execute();
-            // attention, $ok = true pour un select ne retournant aucune ligne
             if ($ok) {
-                // Pour chaque enregistrement
                 while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    //Instancier un nouveau restaurant et l'ajouter à la liste
                     $lesObjets[] = self::enregistrementVersObjet($enreg);
                 }
             }
@@ -103,12 +95,9 @@ class RestoDAO {
         return $lesObjets;
     }
 
-    
-
     /**
      * Liste des restaurants filtrée sur le nom ou un extrait du nom.
-     * Filtrage : les restaurants sélectionnés contiennent la sous-chaîne passée en paramètre dans leur nom
-     * @param string $extraitNomR chai,ne à rechercher dasn les noms des restaurants
+     * @param string $extraitNomR chaîne à rechercher dans les noms des restaurants
      * @return array tableau d'objets Resto
      * @throws Exception transmission des erreurs PDO éventuelles
      */
@@ -120,11 +109,8 @@ class RestoDAO {
             $motif = "%" . $extraitNomR . "%";
             $stmt->bindParam(':nomR', $motif, PDO::PARAM_STR);
             $ok = $stmt->execute();
-            // attention, $ok = true pour un select ne retournant aucune ligne
             if ($ok) {
-                // Pour chaque enregistrement
                 while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    //Instancier un nouveau restaurant et l'ajouter à la liste
                     $lesObjets[] = self::enregistrementVersObjet($enreg);
                 }
             }
@@ -154,11 +140,8 @@ class RestoDAO {
             $stmt->bindParam(':cpR', $motifCpR, PDO::PARAM_STR);
             $stmt->bindParam(':villeR', $motifVilleR, PDO::PARAM_STR);
             $ok = $stmt->execute();
-            // attention, $ok = true pour un select ne retournant aucune ligne
             if ($ok) {
-                // Pour chaque enregistrement
                 while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    //Instancier un nouveau restaurant et l'ajouter à la liste
                     $lesObjets[] = self::enregistrementVersObjet($enreg);
                 }
             }
@@ -170,14 +153,13 @@ class RestoDAO {
 
     /**
      * Recherche de restaurants selon plusieurs critères (filtrage)
-     * Tous les critères doivent être réunis (ET logique) sauf les types de cuisine, 1 au moins parmi tous (OU logique)
-     * Les valeurs des critères de type string peuvent-être incomplètes (on cherche une sous-chaîne)
-     * @param string $nomR nom du restaurant
+     * @param string $extraitNomR nom du restaurant
      * @param string $voieAdrR nom de la rue
      * @param string $cpR code postal
      * @param string $villeR ville du restaurant
-     * @return array  tableau d'objets Resto
-     * @throws Exception Exception transmission des erreurs PDO éventuelles
+     * @param array $tabIdTC tableau d'identifiants de types de cuisine
+     * @return array tableau d'objets Resto
+     * @throws Exception transmission des erreurs PDO éventuelles
      */
     public static function getAllMultiCriteres(string $extraitNomR, string $voieAdrR, string $cpR, string $villeR, array $tabIdTC): array {
         $lesObjets = array();
@@ -185,14 +167,14 @@ class RestoDAO {
             if (count($tabIdTC) > 0) {
                 $filtre = "idTC = $tabIdTC[0] ";
                 for ($i = 1; $i < count($tabIdTC); $i++) {
-                    $filtre .= " OR  idTC = $tabIdTC[$i] ";
+                    $filtre .= " OR idTC = $tabIdTC[$i] ";
                 }
                 $requete = "SELECT DISTINCT r.* "
                         . " FROM resto r "
                         . " INNER JOIN proposer p ON r.idR = p.idR "
                         . " WHERE (" . $filtre . ") "
                         . " OR nomR LIKE :nomR"
-                        . " OR  voieAdrR LIKE :voieAdrR AND cpR LIKE :cpR AND villeR LIKE :villeR"
+                        . " OR voieAdrR LIKE :voieAdrR AND cpR LIKE :cpR AND villeR LIKE :villeR"
                         . " ORDER BY nomR";
                 $stmt = Bdd::getConnexion()->prepare($requete);
                 $motifNom = "%" . $extraitNomR . "%";
@@ -204,11 +186,8 @@ class RestoDAO {
                 $stmt->bindParam(':cpR', $motifCpR, PDO::PARAM_STR);
                 $stmt->bindParam(':villeR', $motifVilleR, PDO::PARAM_STR);
                 $ok = $stmt->execute();
-                // attention, $ok = true pour un select ne retournant aucune ligne
                 if ($ok) {
-                    // Pour chaque enregistrement
                     while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        //Instancier un nouveau restaurant et l'ajouter à la liste
                         $lesObjets[] = self::enregistrementVersObjet($enreg);
                     }
                 }
@@ -220,8 +199,7 @@ class RestoDAO {
     }
 
     /**
-     * Liste des restaurants aimés par un utilisateurdonné
-     * N.B. : chargement de type "lazy"  : pour chaque restaurant, on ne chargera pas les critiques, les photos 
+     * Liste des restaurants aimés par un utilisateur donné
      * @param int $idU id d'un utilisateur
      * @return array tableau d'objets Resto
      * @throws Exception transmission des erreurs PDO éventuelles
@@ -235,15 +213,11 @@ class RestoDAO {
             $stmt = Bdd::getConnexion()->prepare($requete);
             $stmt->bindParam(':idU', $idU, PDO::PARAM_INT);
             $ok = $stmt->execute();
-            // attention, $ok = true pour un select ne retournant aucune ligne
             if ($ok) {
-                // Pour chaque enregistrement
                 while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    //Instancier un nouveau restaurant et l'ajouter à la liste
-                    $lesObjets[] = new Resto
-                            (
-                            $enreg['idR'], $enreg['nomR'], $enreg['numAdrR'], $enreg['voieAdrR'], $enreg['cpR'], $enreg['villeR'],
-                            $enreg['latitudeDegR'], $enreg['longitudeDegR'], $enreg['descR'], $enreg['horairesR']
+                    $lesObjets[] = new Resto(
+                        $enreg['idR'], $enreg['nomR'], $enreg['numAdrR'], $enreg['voieAdrR'], $enreg['cpR'], $enreg['villeR'],
+                        $enreg['latitudeDegR'], $enreg['longitudeDegR'], $enreg['descR'], $enreg['horairesR']
                     );
                 }
             }
@@ -253,27 +227,19 @@ class RestoDAO {
         return $lesObjets;
     }
 
-
-
     /**
      * Fabrique un objet restaurant à partir d'un enregistrement de la table resto
-     * N.B. : chargement de type "lazy" pour casser le cycle suivant :
-     * "un restaurant collectionne des critiques, une critique est émise par un utilisateur, un utilisateur aime des restaurants"
-     * Donc, pour chaque critique,  on charge l'objet Utilisateur qui a émis la critique, mais sans ses restaurants aimés 
      * @param array $enreg
      * @return Resto
      */
     private static function enregistrementVersObjet(array $enreg): Resto {
         $id = $enreg['idR'];
-        // Instanciation sans les associations
         $leResto = new Resto(
-                $enreg['idR'], $enreg['nomR'], $enreg['numAdrR'], $enreg['voieAdrR'], $enreg['cpR'], $enreg['villeR'],
-                $enreg['latitudeDegR'], $enreg['longitudeDegR'], $enreg['descR'], $enreg['horairesR']
+            $enreg['idR'], $enreg['nomR'], $enreg['numAdrR'], $enreg['voieAdrR'], $enreg['cpR'], $enreg['villeR'],
+            $enreg['latitudeDegR'], $enreg['longitudeDegR'], $enreg['descR'], $enreg['horairesR']
         );
-        // Objets associés   
         $lesCritiques = CritiqueDAO::getAllByResto($id);
         $lesPhotos = PhotoDAO::getAllByResto($id);
-        
         
         $leResto->setLesPhotos($lesPhotos);
         $leResto->setLesCritiques($lesCritiques);
