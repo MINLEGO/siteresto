@@ -13,7 +13,6 @@ use modele\dao\RestoDAO;
  * @version 07/2021 intégration couche modèle objet
  */
 
-Bdd::connecter();
     
 // creation du menu burger
 $menuBurger = array();
@@ -55,22 +54,34 @@ if(isset($_POST["tabIdTC"])){
 }
 
 
-// appel des fonctions permettant de recuperer les donnees utiles a l'affichage 
-switch($critere){
-    case 'nom':
-        // recherche par nom
-        $listeRestos = RestoDAO::getAllByNomR($nomR);
-        break;
-    case 'adresse':
-        // recherche par adresse
-        $listeRestos = RestoDAO::getAllByAdresse($voieAdrR, $cpR, $villeR);
-        break;
-    
-    case 'multi':
-        // recherche multi-critere
-        $listeRestos = RestoDAO::getAllMultiCriteres($nomR,$voieAdrR, $cpR, $villeR,$tabIdTC);
-        break;
-    
+$codePostalValide = is_string($cpR) && ($cpR === "" || preg_match('/\A[0-9]{5}\z/', $cpR) === 1);
+$erreurCodePostal = in_array($critere, ['adresse', 'multi'], true) && !$codePostalValide;
+if ($erreurCodePostal) {
+    ajouterMessage("Le code postal doit contenir exactement cinq chiffres.");
+    if (!is_string($cpR)) {
+        $cpR = "";
+    }
+}
+
+// appel des fonctions permettant de recuperer les donnees utiles a l'affichage
+if (!$erreurCodePostal) {
+    Bdd::connecter();
+    switch($critere){
+        case 'nom':
+            // recherche par nom
+            $listeRestos = RestoDAO::getAllByNomR($nomR);
+            break;
+        case 'adresse':
+            // recherche par adresse
+            $listeRestos = RestoDAO::getAllByAdresse($voieAdrR, $cpR, $villeR);
+            break;
+
+        case 'multi':
+            // recherche multi-critere
+            $listeRestos = RestoDAO::getAllMultiCriteres($nomR,$voieAdrR, $cpR, $villeR,$tabIdTC);
+            break;
+
+    }
 }
 
 
@@ -79,7 +90,7 @@ switch($critere){
 // Construction de la vue
 $titre = "Recherche d'un restaurant";
 require_once "$racine/vue/entete.html.php";
-if (empty($_POST)) {
+if (empty($_POST) || $erreurCodePostal) {
     require_once "$racine/vue/vueRechercheResto.php";    
 }else{    
     // affichage des resultats de la recherche

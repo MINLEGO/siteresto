@@ -25,15 +25,15 @@
         case "nom":
             ?>
             Recherche par nom : <br />
-            <input type="text" name="nomR" placeholder="nom" value="<?= $nomR ?>" /><br />
+            <input type="text" name="nomR" placeholder="nom" value="<?= htmlspecialchars($nomR, ENT_QUOTES, 'UTF-8') ?>" /><br />
             <?php
             break;
         case "adresse":
             ?>
             Recherche par adresse : <br />
-            <input type="text" name="villeR" placeholder="ville" value="<?= $villeR ?>"/><br />
-            <input type="text" name="cpR" placeholder="code postal" value="<?= $cpR ?>"/><br />
-            <input type="text" name="voieAdrR" placeholder="rue" value="<?= $voieAdrR ?>"/><br />
+            <input type="text" name="villeR" placeholder="ville" value="<?= htmlspecialchars($villeR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <input type="text" name="cpR" placeholder="code postal" pattern="[0-9]{5}" inputmode="numeric" title="Le code postal doit contenir exactement cinq chiffres." value="<?= htmlspecialchars($cpR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <input type="text" name="voieAdrR" placeholder="rue" value="<?= htmlspecialchars($voieAdrR, ENT_QUOTES, 'UTF-8') ?>"/><br />
             <?php
             break;
         case "type":
@@ -43,10 +43,10 @@
         case "multi":
             ?>
             Recherche multi-critères<br />
-            <input type="text" name="nomR" placeholder="nom du restaurant" value="<?= $nomR ?>"/>
-            <input type="text" name="voieAdrR" placeholder="rue" value="<?= $voieAdrR ?>"/><br />
-            <input type="text" name="cpR" placeholder="code postal" value="<?= $cpR ?>"/>
-            <input type="text" name="villeR" placeholder="ville" value="<?= $villeR ?>"/>
+            <input type="text" name="nomR" placeholder="nom du restaurant" value="<?= htmlspecialchars($nomR, ENT_QUOTES, 'UTF-8') ?>"/>
+            <input type="text" name="voieAdrR" placeholder="rue" value="<?= htmlspecialchars($voieAdrR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <input type="text" name="cpR" placeholder="code postal" pattern="[0-9]{5}" inputmode="numeric" title="Le code postal doit contenir exactement cinq chiffres." value="<?= htmlspecialchars($cpR, ENT_QUOTES, 'UTF-8') ?>"/>
+            <input type="text" name="villeR" placeholder="ville" value="<?= htmlspecialchars($villeR, ENT_QUOTES, 'UTF-8') ?>"/>
             <br />
              <?php
             break;
