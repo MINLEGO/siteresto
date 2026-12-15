@@ -39,14 +39,22 @@ if (isset($_POST["mailU"]) && isset($_POST["mdpU"]) && isset($_POST["pseudoU"]))
         $user = new Utilisateur(0, $mailU, $mdpU, $pseudoU);
         // Insertion en 2 temps : 
         // 1- tout sauf le mot de passe
-        $ret = UtilisateurDAO::insert($user);
-        if ($ret) {
-            $inscriptionReussie = true;
-            // 2- mise à jour du mot de passe
-            $user = UtilisateurDAO::getOneByMail($mailU); // pour récupérer l'id auto-généré
-            UtilisateurDAO::updateMdp($user->getIdU(), $mdpU);
-        } else {
-            ajouterMessage("Inscription : l'utilisateur n'a pas pu être enregistré.");
+        try {
+            $ret = UtilisateurDAO::insert($user);
+            if ($ret) {
+                // 2- mise à jour du mot de passe
+                $user = UtilisateurDAO::getOneByMail($mailU); // pour récupérer l'id auto-généré
+                $inscriptionReussie = UtilisateurDAO::updateMdp($user->getIdU(), $mdpU);
+            }
+            if (!$inscriptionReussie) {
+                ajouterMessage("Inscription : l'utilisateur n'a pas pu être enregistré.");
+            }
+        } catch (Exception $e) {
+            $cause = $e->getPrevious();
+            if (!$cause instanceof PDOException || ($cause->errorInfo[1] ?? null) != 1062) {
+                throw $e;
+            }
+            ajouterMessage("Cette adresse e-mail est déjà utilisée. Veuillez utiliser une autre adresse ou vous connecter.");
         }
     } else {
         ajouterMessage("Inscription : renseigner tous les champs...");
