@@ -14,6 +14,7 @@ use modele\dao\AimerDAO;
  * 
  * @version 07/2021 intégration couche modèle objet
  * @version 08/2021 gestion erreurs
+ * @version 11/2026 I2-04 : affichage de la note moyenne numérique
  */
 Bdd::connecter();
 
@@ -48,7 +49,14 @@ if (!isset($_GET["idR"])) {
         
         $lesPhotos = $unResto->getLesPhotos();
         $critiques = $unResto->getLesCritiques();
-        $noteMoy = round(CritiqueDAO::getNoteMoyenneByIdR($idR), 0);
+
+        // Moyenne exacte calculée en SQL (-1 si aucune note renseignée)
+        $moyenneExacte = CritiqueDAO::getNoteMoyenneByIdR($idR);
+        // Valeur arrondie à l'entier : sert uniquement à choisir les icônes (règle d'affichage inchangée)
+        $noteMoy = round($moyenneExacte, 0);
+        // Valeur numérique affichée (1 décimale) ou null s'il n'y a aucune note
+        $noteMoyAffichee = ($moyenneExacte >= 0) ? round($moyenneExacte, 1) : null;
+
         $idU = getIdULoggedOn();
         $mailU = getMailULoggedOn();
         $aimer = AimerDAO::estAimeById($idU, $idR);
