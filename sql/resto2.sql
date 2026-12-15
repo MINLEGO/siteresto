@@ -24,8 +24,8 @@ SET time_zone = "+00:00";
 -- les tables aimer, critiquer, preferer ont été modifiées en conséquence
 -- les contraintes de clef étrangères de ces tables ont été égamlement adaptées
 --
-CREATE DATABASE IF NOT EXISTS resto2 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE resto2;
+CREATE DATABASE IF NOT EXISTS lmoulinetprima_resto2 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE lmoulinetprima_resto2;
 
 -- --------------------------------------------------------
 
