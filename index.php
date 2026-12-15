@@ -35,10 +35,18 @@ try{
     require_once "$racine/controleur/$fichier";
 } catch (Throwable $e) {    // Throwable : inclus les exceptions de type Exception et de type Error
     // Si une exception est levée, on la traite en affichant un message, sans interrompre l'application
-    ajouterMessage($action." : ".$e->getMessage());
-    // Pour afficher le message d'erreur relatif à l'exception, on se contente de l'entête et du pied de page
-    $titre = "Erreur";
+    if ($action === "connexion") {
+        error_log("Connexion : " . $e->getMessage());
+        ajouterMessage("Connexion : erreur de login ou de mot de passe");
+        $titre = "authentification";
+    } else {
+        ajouterMessage($action." : ".$e->getMessage());
+        $titre = "Erreur";
+    }
     require_once "$racine/vue/entete.html.php";
+    if ($action === "connexion") {
+        require_once "$racine/vue/vueAuthentification.php";
+    }
     require_once "$racine/vue/pied.html.php";
 }
 
@@ -48,4 +56,3 @@ try{
 
 
 
-     
