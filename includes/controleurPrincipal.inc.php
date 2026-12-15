@@ -7,6 +7,7 @@
 function controleurPrincipal(string $action) : string {
     $lesActions = array();
     $lesActions["defaut"] = "accueil.php";
+    $lesActions["accueil"] = "accueil.php";
     $lesActions["cgu"] = "cgu.php";
     $lesActions["liste"] = "listeRestos.php";
     $lesActions["detail"] = "detailResto.php";
@@ -26,7 +27,7 @@ function controleurPrincipal(string $action) : string {
         return $lesActions[$action];
     }
     else{
-        return $lesActions["defaut"];
+        return "actionInconnue.php";
     }
 
 }
