@@ -32,6 +32,8 @@ class Resto {
     private array $lesPhotos;
     /** @var array() tableau d'objets Critique : les notes et commentaires déposées par les utilisateurs sur le restaurant */
     private array $lesCritiques;
+    /** @var array tableau d'objets TypeCuisine : les cuisines proposées, vide si non renseigné */
+    private array $lesTypesCuisine;
     
     
     function __construct(int $idR, string $nomR, ?string $numAdr, ?string $voieAdr, ?string $cpR, ?string $villeR, ?float $latitudeDegR, ?float $longitudeDegR, ?string $descR, ?string $horairesR) {
@@ -47,6 +49,7 @@ class Resto {
         $this->horairesR = $horairesR;
         $this->lesCritiques = array();
         $this->lesPhotos = array();
+        $this->lesTypesCuisine = array();
         
     }
     
@@ -101,6 +104,14 @@ class Resto {
     }
 
    
+
+    function getLesTypesCuisine(): array {
+        return $this->lesTypesCuisine;
+    }
+
+    function setLesTypesCuisine(array $lesTypesCuisine): void {
+        $this->lesTypesCuisine = $lesTypesCuisine;
+    }
 
     function setIdR(int $idR): void {
         $this->idR = $idR;

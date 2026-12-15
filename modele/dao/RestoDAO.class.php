@@ -253,6 +253,7 @@ class RestoDAO {
         
         $leResto->setLesPhotos($lesPhotos);
         $leResto->setLesCritiques($lesCritiques);
+        $leResto->setLesTypesCuisine(TypeCuisineDAO::getAllByResto($id));
 
         return $leResto;
     }
