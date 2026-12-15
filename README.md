@@ -77,6 +77,17 @@ mariadb -u NOM_ADMIN -p resto2 < sql/iteration2_migration1.sql
 
 Les anciens comptes gardent leur mot de passe : leur empreinte est recalculée à la première connexion.
 
+#### Types de cuisine (itération 3)
+
+À exécuter après l’import de `resto2.sql`, sur une installation neuve comme sur une base existante, **avant** de mettre le code en ligne. Sauvegardez d’abord une base déjà utilisée.
+
+```sh
+mariadb -u NOM_ADMIN -p resto2 < sql/iteration3_migration.sql
+mariadb -u NOM_ADMIN -p resto2 < sql/iteration3_donnees_demo.sql
+```
+
+Remplacez `resto2` par le nom réel de la base (par exemple `lmoulinetprima_resto2`). Le second script est facultatif : ses associations sont inventées pour la démonstration. Les deux scripts sont relançables. Contrôle : la page `?action=cuisines` liste 11 types, et `php tests/dao/testTypeCuisineDAO.php` n’affiche que des `OK`.
+
 ### 4. Lancer le site
 
 Dans le dossier contenant `index.php` :
