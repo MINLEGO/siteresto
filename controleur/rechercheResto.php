@@ -24,46 +24,25 @@ $menuBurger[] = Array("url"=>"./?action=recherche&critere=multi","label"=>"Reche
 // recuperation des donnees GET, POST, et SESSION
 // critere de recherche par defaut : le nom
 $critere = "nom";
-if (isset($_GET["critere"])) {
+if (isset($_GET["critere"]) && is_string($_GET["critere"])) {
     $critere = $_GET["critere"];
 }
 
-$nomR="";
-if (isset($_POST["nomR"])){
-    $nomR = $_POST["nomR"];
-}
+// les valeurs saisies sont nettoyées (trim) ; une valeur absente ou invalide devient une chaîne vide
+$nomR = (isset($_POST["nomR"]) && is_string($_POST["nomR"])) ? trim($_POST["nomR"]) : "";
+$voieAdrR = (isset($_POST["voieAdrR"]) && is_string($_POST["voieAdrR"])) ? trim($_POST["voieAdrR"]) : "";
+$cpR = (isset($_POST["cpR"]) && is_string($_POST["cpR"])) ? trim($_POST["cpR"]) : "";
+$villeR = (isset($_POST["villeR"]) && is_string($_POST["villeR"])) ? trim($_POST["villeR"]) : "";
 
-$voieAdrR="";
-if (isset($_POST["voieAdrR"])){
-    $voieAdrR = $_POST["voieAdrR"];
-}
-
-$cpR="";
-if (isset($_POST["cpR"])){
-    $cpR = $_POST["cpR"];
-}
-
-$villeR="";
-if (isset($_POST["villeR"])){
-    $villeR = $_POST["villeR"];
-}
-
-$tabIdTC = array();
-if(isset($_POST["tabIdTC"])){
-    $tabIdTC = $_POST["tabIdTC"];
-}
-
-
-$codePostalValide = is_string($cpR) && ($cpR === "" || preg_match('/\A[0-9]{5}\z/', $cpR) === 1);
+// le code postal, s'il est renseigné, doit contenir exactement 5 chiffres
+$codePostalValide = ($cpR === "" || preg_match('/\A[0-9]{5}\z/', $cpR) === 1);
 $erreurCodePostal = in_array($critere, ['adresse', 'multi'], true) && !$codePostalValide;
 if ($erreurCodePostal) {
     ajouterMessage("Le code postal doit contenir exactement cinq chiffres.");
-    if (!is_string($cpR)) {
-        $cpR = "";
-    }
 }
 
 // appel des fonctions permettant de recuperer les donnees utiles a l'affichage
+$listeRestos = array();
 if (!$erreurCodePostal) {
     Bdd::connecter();
     switch($critere){
@@ -75,16 +54,12 @@ if (!$erreurCodePostal) {
             // recherche par adresse
             $listeRestos = RestoDAO::getAllByAdresse($voieAdrR, $cpR, $villeR);
             break;
-
         case 'multi':
-            // recherche multi-critere
-            $listeRestos = RestoDAO::getAllMultiCriteres($nomR,$voieAdrR, $cpR, $villeR,$tabIdTC);
+            // recherche multi-critere : seuls les champs renseignés filtrent, combinés avec ET
+            $listeRestos = RestoDAO::getAllMultiCriteres($nomR, $voieAdrR, $cpR, $villeR);
             break;
-
     }
 }
-
-
 
 
 // Construction de la vue
@@ -97,6 +72,3 @@ if (empty($_POST) || $erreurCodePostal) {
     include "$racine/vue/vueListeRestos.php";
 }
 require_once "$racine/vue/pied.html.php";
-
-
-

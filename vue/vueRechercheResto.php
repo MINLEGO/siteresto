@@ -1,74 +1,60 @@
 <?php
-use modele\dao\Bdd;
-use modele\dao\RestoDAO;
-
-
 /**
- * Contrôleur rechercheResto
- * Gère la recherche de restaurants par filtrage
+ * --------------
+ * vueRechercheResto
+ * --------------
  * 
- * Vues contrôlées : vueRechercheResto, vueListeRestos
- * Données GET : critere (nom, adresse, multi) = critere de filtrage
+ * @version 07/2021 par NB : intégration couche modèle objet
  * 
- * @version 07/2021 intégration couche modèle objet
- */
+ * Variables transmises par le contrôleur rechercheResto contenant les données à afficher : 
+  ----------------------------------------------------------------------------------------  */
+/** @var string $critere (nom, adresse, type, multi) = critere de filtrage */
+/** @var string $nomR nom du restaurant recherché */
+/** @var string $villeR nom du restaurant recherché */
+/** @var string $cpR nom du restaurant recherché */
+/** @var string $voieAdrR nom du restaurant recherché */
 
-    
-// creation du menu burger
-$menuBurger = array();
-$menuBurger[] = Array("url"=>"./?action=recherche&critere=nom","label"=>"Recherche par nom");
-$menuBurger[] = Array("url"=>"./?action=recherche&critere=adresse","label"=>"Recherche par adresse");
+?>
 
-$menuBurger[] = Array("url"=>"./?action=recherche&critere=multi","label"=>"Recherche multicritère");
+<h1>Recherche d'un restaurant</h1>
+<form action="./?action=recherche&critere=<?= htmlspecialchars($critere, ENT_QUOTES, 'UTF-8') ?>" method="POST">
 
-// recuperation des donnees GET, POST, et SESSION
-// critere de recherche par defaut : le nom
-$critere = "nom";
-if (isset($_GET["critere"]) && is_string($_GET["critere"])) {
-    $critere = $_GET["critere"];
-}
 
-// les valeurs saisies sont nettoyées (trim) ; une valeur absente ou invalide devient une chaîne vide
-$nomR = (isset($_POST["nomR"]) && is_string($_POST["nomR"])) ? trim($_POST["nomR"]) : "";
-$voieAdrR = (isset($_POST["voieAdrR"]) && is_string($_POST["voieAdrR"])) ? trim($_POST["voieAdrR"]) : "";
-$cpR = (isset($_POST["cpR"]) && is_string($_POST["cpR"])) ? trim($_POST["cpR"]) : "";
-$villeR = (isset($_POST["villeR"]) && is_string($_POST["villeR"])) ? trim($_POST["villeR"]) : "";
-
-// le code postal, s'il est renseigné, doit contenir exactement 5 chiffres
-$codePostalValide = ($cpR === "" || preg_match('/\A[0-9]{5}\z/', $cpR) === 1);
-$erreurCodePostal = in_array($critere, ['adresse', 'multi'], true) && !$codePostalValide;
-if ($erreurCodePostal) {
-    ajouterMessage("Le code postal doit contenir exactement cinq chiffres.");
-}
-
-// appel des fonctions permettant de recuperer les donnees utiles a l'affichage
-$listeRestos = array();
-if (!$erreurCodePostal) {
-    Bdd::connecter();
-    switch($critere){
-        case 'nom':
-            // recherche par nom
-            $listeRestos = RestoDAO::getAllByNomR($nomR);
+    <?php
+    switch ($critere) {
+        case "nom":
+            ?>
+            Recherche par nom : <br />
+            <input type="text" name="nomR" placeholder="nom" value="<?= htmlspecialchars($nomR, ENT_QUOTES, 'UTF-8') ?>" /><br />
+            <?php
             break;
-        case 'adresse':
-            // recherche par adresse
-            $listeRestos = RestoDAO::getAllByAdresse($voieAdrR, $cpR, $villeR);
+        case "adresse":
+            ?>
+            Recherche par adresse : <br />
+            <input type="text" name="villeR" placeholder="ville" value="<?= htmlspecialchars($villeR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <input type="text" name="cpR" placeholder="code postal" pattern="[0-9]{5}" inputmode="numeric" title="Le code postal doit contenir exactement cinq chiffres." value="<?= htmlspecialchars($cpR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <input type="text" name="voieAdrR" placeholder="rue" value="<?= htmlspecialchars($voieAdrR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <?php
             break;
-        case 'multi':
-            // recherche multi-critere : seuls les champs renseignés filtrent, combinés avec ET
-            $listeRestos = RestoDAO::getAllMultiCriteres($nomR, $voieAdrR, $cpR, $villeR);
+        case "type":
+            ?> 
+             <br /><?php
+            break;
+        case "multi":
+            ?>
+            Recherche multi-critères<br />
+            <input type="text" name="nomR" placeholder="nom du restaurant" value="<?= htmlspecialchars($nomR, ENT_QUOTES, 'UTF-8') ?>"/>
+            <input type="text" name="voieAdrR" placeholder="rue" value="<?= htmlspecialchars($voieAdrR, ENT_QUOTES, 'UTF-8') ?>"/><br />
+            <input type="text" name="cpR" placeholder="code postal" pattern="[0-9]{5}" inputmode="numeric" title="Le code postal doit contenir exactement cinq chiffres." value="<?= htmlspecialchars($cpR, ENT_QUOTES, 'UTF-8') ?>"/>
+            <input type="text" name="villeR" placeholder="ville" value="<?= htmlspecialchars($villeR, ENT_QUOTES, 'UTF-8') ?>"/>
+            <br />
+             <?php
             break;
     }
-}
+          ?>  
+      
+    
+    <br /><br />
+    <input type="submit" value="Rechercher" />
 
-
-// Construction de la vue
-$titre = "Recherche d'un restaurant";
-require_once "$racine/vue/entete.html.php";
-if (empty($_POST) || $erreurCodePostal) {
-    require_once "$racine/vue/vueRechercheResto.php";    
-}else{    
-    // affichage des resultats de la recherche
-    include "$racine/vue/vueListeRestos.php";
-}
-require_once "$racine/vue/pied.html.php";
+</form>
