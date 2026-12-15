@@ -5,12 +5,14 @@
  * --------------
  * 
  * @version 07/2021 par NB : intégration couche modèle objet
+ * @version 11/2026 I2-04 : affichage de la note moyenne numérique
  * 
  * Variables transmises par le contrôleur detailResto contenant les données à afficher : 
   ---------------------------------------------------------------------------------------- */
 /** @var Resto  $unResto restaurant à afficher */
 /** @var array $lesPhotos  */
-/** @var float $noteMoy note moyenne des critiques du restaurant */
+/** @var float $noteMoy note moyenne arrondie à l'entier (sert à choisir les icônes) */
+/** @var float|null $noteMoyAffichee note moyenne avec 1 décimale, null si aucune note */
 /** @var int $idU  */
 /** @var string $mailU  */
 /** @var bool $aimer  */
@@ -45,6 +47,12 @@
                 <img class="note" src="images/neutre.png" alt="line neutre">
             <?php } ?>
         </a>
+    <?php } ?>
+
+    <?php if (!is_null($noteMoyAffichee)) { ?>
+        <span id="noteMoyenne"><?= str_replace('.', ',', (string) $noteMoyAffichee) ?>/5</span>
+    <?php } else { ?>
+        <span id="noteMoyenne">Aucune note pour le moment</span>
     <?php } ?>
 </span>
 
