@@ -4,7 +4,6 @@ namespace modele\dao;
 
 use modele\metier\Resto;
 use modele\dao\CritiqueDAO;
-use modele\dao\TypeCuisineDAO;
 use modele\dao\PhotoDAO;
 use modele\dao\Bdd;
 use PDO;
@@ -152,44 +151,55 @@ class RestoDAO {
     }
 
     /**
-     * Recherche de restaurants selon plusieurs critères (filtrage)
-     * @param string $extraitNomR nom du restaurant
-     * @param string $voieAdrR nom de la rue
-     * @param string $cpR code postal
-     * @param string $villeR ville du restaurant
-     * @param array $tabIdTC tableau d'identifiants de types de cuisine
+     * Recherche de restaurants selon plusieurs critères (filtrage).
+     * Seuls les critères non vides sont pris en compte et ils sont combinés avec ET.
+     * Si tous les critères sont vides, tous les restaurants sont retournés.
+     * @param string $extraitNomR nom (ou extrait du nom) du restaurant
+     * @param string $voieAdrR nom de la rue (ou extrait)
+     * @param string $cpR code postal (5 chiffres)
+     * @param string $villeR ville du restaurant (ou extrait)
      * @return array tableau d'objets Resto
      * @throws Exception transmission des erreurs PDO éventuelles
      */
-    public static function getAllMultiCriteres(string $extraitNomR, string $voieAdrR, string $cpR, string $villeR, array $tabIdTC): array {
+    public static function getAllMultiCriteres(string $extraitNomR, string $voieAdrR, string $cpR, string $villeR): array {
         $lesObjets = array();
         try {
-            if (count($tabIdTC) > 0) {
-                $filtre = "idTC = $tabIdTC[0] ";
-                for ($i = 1; $i < count($tabIdTC); $i++) {
-                    $filtre .= " OR idTC = $tabIdTC[$i] ";
-                }
-                $requete = "SELECT DISTINCT r.* "
-                        . " FROM resto r "
-                        . " INNER JOIN proposer p ON r.idR = p.idR "
-                        . " WHERE (" . $filtre . ") "
-                        . " OR nomR LIKE :nomR"
-                        . " OR voieAdrR LIKE :voieAdrR AND cpR LIKE :cpR AND villeR LIKE :villeR"
-                        . " ORDER BY nomR";
-                $stmt = Bdd::getConnexion()->prepare($requete);
-                $motifNom = "%" . $extraitNomR . "%";
-                $motifVoieAdrR = "%" . $voieAdrR . "%";
-                $motifCpR = "%" . $cpR . "%";
-                $motifVilleR = "%" . $villeR . "%";
-                $stmt->bindParam(':nomR', $motifNom, PDO::PARAM_STR);
-                $stmt->bindParam(':voieAdrR', $motifVoieAdrR, PDO::PARAM_STR);
-                $stmt->bindParam(':cpR', $motifCpR, PDO::PARAM_STR);
-                $stmt->bindParam(':villeR', $motifVilleR, PDO::PARAM_STR);
-                $ok = $stmt->execute();
-                if ($ok) {
-                    while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        $lesObjets[] = self::enregistrementVersObjet($enreg);
-                    }
+            $conditions = array();
+            $parametres = array();
+
+            $extraitNomR = trim($extraitNomR);
+            $voieAdrR = trim($voieAdrR);
+            $cpR = trim($cpR);
+            $villeR = trim($villeR);
+
+            if ($extraitNomR !== "") {
+                $conditions[] = "nomR LIKE :nomR";
+                $parametres[':nomR'] = "%" . $extraitNomR . "%";
+            }
+            if ($voieAdrR !== "") {
+                $conditions[] = "voieAdrR LIKE :voieAdrR";
+                $parametres[':voieAdrR'] = "%" . $voieAdrR . "%";
+            }
+            if ($cpR !== "") {
+                $conditions[] = "cpR = :cpR";
+                $parametres[':cpR'] = $cpR;
+            }
+            if ($villeR !== "") {
+                $conditions[] = "villeR LIKE :villeR";
+                $parametres[':villeR'] = "%" . $villeR . "%";
+            }
+
+            $requete = "SELECT * FROM resto";
+            if (count($conditions) > 0) {
+                $requete .= " WHERE " . implode(" AND ", $conditions);
+            }
+            $requete .= " ORDER BY nomR";
+
+            $stmt = Bdd::getConnexion()->prepare($requete);
+            $ok = $stmt->execute($parametres);
+            if ($ok) {
+                while ($enreg = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $lesObjets[] = self::enregistrementVersObjet($enreg);
                 }
             }
         } catch (PDOException $e) {
